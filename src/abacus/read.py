@@ -103,7 +103,7 @@ def get_5mc_modification_probs(alignment: pysam.AlignedSegment) -> str:
     tag = next((tag for tag in ("MM", "Mm") if alignment.has_tag(tag)), None)
     if tag is None:
         return mod_5mc_probs.decode("latin-1")
-    mm = alignment.get_tag(tag)
+    mm = str(alignment.get_tag(tag))
     blocks = [block for block in mm.split(";") if "," in block]
     if not blocks:
         return mod_5mc_probs.decode("latin-1")

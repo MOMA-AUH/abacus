@@ -12,15 +12,11 @@ from abacus.locus import Location, Satellite, create_satellites, load_loci_from_
 
 def _make_fasta_mock(anchor_len=20):
     """Return a mock pyfaidx.Fasta that yields N-filled anchor strings."""
-    seq_mock = MagicMock()
-    seq_mock.__getitem__ = MagicMock(return_value="N" * anchor_len)
-    seq_mock.__str__ = MagicMock(return_value="N" * anchor_len)
-
     chrom_mock = MagicMock()
-    chrom_mock.__getitem__ = MagicMock(return_value=seq_mock)
+    chrom_mock.__getitem__.return_value = "N" * anchor_len
 
     fasta_mock = MagicMock()
-    fasta_mock.__getitem__ = MagicMock(return_value=chrom_mock)
+    fasta_mock.__getitem__.return_value = chrom_mock
     return fasta_mock
 
 

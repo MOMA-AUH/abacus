@@ -5,7 +5,7 @@ import pytest
 from abacus.consensus import create_consensus_calls
 from abacus.graph import get_read_calls
 from abacus.utils import Haplotype
-from tests.helpers import make_locus, make_reads
+from tests.helpers import ReadType, make_locus, make_reads
 
 
 @pytest.mark.parametrize(
@@ -183,7 +183,7 @@ def test_create_consensus_calls_respects_flanking_read_coverage(
 
 
 # Each entry: (unit sequence repeated to build the read, alignment type, strand, read count).
-StrandedReadSpec = tuple[str, str, str, int]
+StrandedReadSpec = tuple[str, ReadType, str, int]
 
 
 @pytest.mark.parametrize(
@@ -248,7 +248,7 @@ def test_create_consensus_calls_resist_strand_biased_errors(structure: str, read
 # --- Multi-satellite / multi-break segmentation (see docs on create_consensus_calls) ---
 
 # Each entry: (sequence, alignment type). Strand is always "+".
-SegmentReadSpec = tuple[str, str]
+SegmentReadSpec = tuple[str, ReadType]
 
 
 @pytest.mark.parametrize(

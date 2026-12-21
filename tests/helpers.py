@@ -8,6 +8,8 @@ from abacus.config import config
 from abacus.locus import Location, Locus, Satellite, parse_str_pattern
 from abacus.read import Read
 
+ReadType = Literal["spanning", "left", "right"]
+
 
 def make_locus(structure: str) -> Locus:
     rng = random.Random(42)
@@ -65,7 +67,7 @@ def make_read(
 def make_reads(
     sequences: Iterable[str],
     locus: Locus,
-    read_type: Literal["spanning", "left", "right"] = "spanning",
+    read_type: ReadType = "spanning",
     strand: str = "+",
     *,
     name_prefix: str | None = None,

@@ -33,7 +33,7 @@ def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path
                 read.reference_id = tid
                 read.reference_start = 0
                 read.mapping_quality = 60
-                read.cigar = [(0, len(sequence))]
+                read.cigartuples = [(0, len(sequence))]
                 read.query_qualities = pysam.qualitystring_to_array("I" * len(sequence))
                 output.write(read)
     pysam.index(str(bam))

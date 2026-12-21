@@ -1,7 +1,7 @@
 """Serial and bounded process-pool execution with process-local alignment and reference inputs."""
 
 import os
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable, Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import ExitStack, contextmanager
@@ -73,7 +73,7 @@ def _worker_call(process_locus: Callable, locus: Locus, sex: Sex) -> dict:
     return _call_locus(process_locus, locus, _worker_reference, sex, _worker_bamfile)
 
 
-def _completed_results(pool, process_locus, loci, pending: set[Future], limit: int) -> Iterator[dict]:
+def _completed_results(pool, process_locus, loci, pending: set[Future], limit: int) -> Generator[dict, None, None]:
     while True:
         # A pending task may have failed while the caller was writing the previous batch.
         for future in pending:

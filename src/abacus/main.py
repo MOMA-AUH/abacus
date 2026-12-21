@@ -753,7 +753,7 @@ def abacus(
             logger.error("Report generation failed. VCF saved at %s; report inputs retained at %s", vcf, tmp_dir)
             raise typer.Exit(code=1) from None
 
-    retained_paths = set()
+    retained_paths: set[Path] = set()
     if keep_summaries:
         retained_paths.update(summary_paths.values())
     if keep_read_summaries:

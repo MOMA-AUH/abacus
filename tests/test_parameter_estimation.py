@@ -19,10 +19,9 @@ from abacus.parameter_estimation import (
     ],
 )
 def test_discrete_multivariate_normal_logpdf(x: list, mean: list, var: list, expected: list):
-    x, mean, var, expected = map(np.array, (x, mean, var, expected))
-    logpdf = discrete_multivariate_normal_logpdf(x, mean, var)
+    logpdf = discrete_multivariate_normal_logpdf(np.array(x), np.array(mean), np.array(var))
 
-    assert logpdf.shape[0] == x.shape[0]
+    assert logpdf.shape[0] == len(x)
     assert np.all(logpdf <= 0)
     assert np.allclose(logpdf, expected, atol=1e-5)
 
@@ -40,10 +39,9 @@ def test_discrete_multivariate_normal_logpdf(x: list, mean: list, var: list, exp
     ],
 )
 def test_flanking_logpdf(x: list, mean: list, unit_var: list, is_left_flanking: list[bool], expected: list):
-    x, mean, unit_var, is_left_flanking, expected = map(np.array, (x, mean, unit_var, is_left_flanking, expected))
-    logpdf = flanking_logpdf(x, mean, unit_var, is_left_flanking)
+    logpdf = flanking_logpdf(np.array(x), np.array(mean), np.array(unit_var), is_left_flanking)
 
-    assert logpdf.shape[0] == x.shape[0]
+    assert logpdf.shape[0] == len(x)
     assert np.all(logpdf <= 0)
     assert np.allclose(logpdf, expected, atol=1e-5)
 
@@ -60,7 +58,6 @@ def test_flanking_logpdf(x: list, mean: list, unit_var: list, is_left_flanking: 
     ],
 )
 def test_estimate_mean_flanking(x: list, gamma: list, is_left_flank: list[bool], expected: list):
-    x, gamma, expected = map(np.array, (x, gamma, expected))
-    mean_flanking = estimate_mean_flanking(x, gamma, is_left_flank)
+    mean_flanking = estimate_mean_flanking(np.array(x), np.array(gamma), is_left_flank)
 
     assert np.allclose(mean_flanking, expected, atol=1e-5)

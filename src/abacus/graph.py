@@ -699,7 +699,7 @@ def create_repeat_graph(locus: Locus) -> nx.DiGraph:
     right_anchor = locus.right_anchor[config.min_anchor_overlap :]
     right_anchor_overlap = locus.right_anchor[: config.min_anchor_overlap]
 
-    graph = nx.DiGraph()
+    graph: nx.DiGraph[str] = nx.DiGraph()
     graph.add_node("left_anchor", sequence=left_anchor)
     graph.add_node("left_anchor_overlap", sequence=left_anchor_overlap)
     graph.add_edge("left_anchor", "left_anchor_overlap")
@@ -755,7 +755,7 @@ def create_linear_graph(locus: Locus, satellite_counts: list[int]) -> nx.DiGraph
     right_anchor = locus.right_anchor[config.min_anchor_overlap :]
     right_anchor_overlap = locus.right_anchor[: config.min_anchor_overlap]
 
-    graph = nx.DiGraph()
+    graph: nx.DiGraph[str] = nx.DiGraph()
     graph.add_node("left_anchor", sequence=left_anchor)
     graph.add_node("left_anchor_overlap", sequence=left_anchor_overlap)
     graph.add_edge("left_anchor", "left_anchor_overlap")
@@ -810,7 +810,7 @@ def get_graph_alignments(reads: list[Read], graph: nx.DiGraph) -> list[GraphAlig
         path = gaf_line.split("\t")[5]
         return len(set(re.findall(r"[><]([^><]+)", path)) & ANCHOR_NODES)
 
-    gaf_lines_by_read_name = {}
+    gaf_lines_by_read_name: dict[str, str] = {}
     for line in output_string.splitlines():
         if not line:
             continue

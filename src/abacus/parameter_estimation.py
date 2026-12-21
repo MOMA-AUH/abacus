@@ -447,17 +447,18 @@ def optimize_estimates_integers(
             best_mean_h2 = mean_h2_int
 
     # Refine unit_var for the best combination only
+    def objective(x: np.ndarray) -> float:
+        return -calculate_log_likelihood_heterozygous(
+            spanning_counts=spanning_counts,
+            flanking_counts=flanking_counts,
+            is_left_flank=is_left_flank,
+            mean_h1=best_mean_h1,
+            mean_h2=best_mean_h2,
+            unit_var=np.array(x[:dim]),
+        )
+
     optim_res = minimize(
-        fun=lambda x: (
-            -calculate_log_likelihood_heterozygous(
-                spanning_counts=spanning_counts,
-                flanking_counts=flanking_counts,
-                is_left_flank=is_left_flank,
-                mean_h1=best_mean_h1,
-                mean_h2=best_mean_h2,
-                unit_var=np.array(x[:dim]),
-            )
-        ),
+        fun=objective,
         x0=unit_var_optim,
         method="L-BFGS-B",
         bounds=[unit_var_bound] * dim,
@@ -495,17 +496,19 @@ def optimize_estimates(
 
     # Optimize log likelihood to find best mean
     dim = mean_h1_init.shape[0]
+
+    def objective(x: np.ndarray) -> float:
+        return -calculate_log_likelihood_heterozygous(
+            spanning_counts=spanning_counts,
+            flanking_counts=flanking_counts,
+            is_left_flank=is_left_flank,
+            mean_h1=np.array(x[:dim]),
+            mean_h2=np.array(x[dim : 2 * dim]),
+            unit_var=np.array(x[2 * dim : 3 * dim]),
+        )
+
     optim_res = minimize(
-        fun=lambda x: (
-            -calculate_log_likelihood_heterozygous(
-                spanning_counts=spanning_counts,
-                flanking_counts=flanking_counts,
-                is_left_flank=is_left_flank,
-                mean_h1=np.array(x[:dim]),
-                mean_h2=np.array(x[dim : 2 * dim]),
-                unit_var=np.array(x[2 * dim : 3 * dim]),
-            )
-        ),
+        fun=objective,
         x0=np.concatenate((mean_h1_init, mean_h2_init, unit_var_init)),
         method="L-BFGS-B",
         bounds=[mean_bound] * dim * 2 + [unit_var_bound] * dim,
@@ -789,16 +792,17 @@ def optimize_estimates_integers_homozygous(
             best_mean = mean_int
 
     # Refine unit_var for the best grid point only
+    def objective(x: np.ndarray) -> float:
+        return -calculate_log_likelihood_homozygous(
+            spanning_counts=spanning_counts,
+            flanking_counts=flanking_counts,
+            is_left_flank=is_left_flank,
+            mean=best_mean,
+            unit_var=np.array(x[:dim]),
+        )
+
     optim_res = minimize(
-        fun=lambda x: (
-            -calculate_log_likelihood_homozygous(
-                spanning_counts=spanning_counts,
-                flanking_counts=flanking_counts,
-                is_left_flank=is_left_flank,
-                mean=best_mean,
-                unit_var=np.array(x[:dim]),
-            )
-        ),
+        fun=objective,
         x0=unit_var_optim,
         method="L-BFGS-B",
         bounds=[unit_var_bound] * dim,
@@ -825,16 +829,18 @@ def optimize_homozygous_estimates(
 
     # Optimize log likelihood to find best mean
     dim = mean_init.shape[0]
+
+    def objective(x: np.ndarray) -> float:
+        return -calculate_log_likelihood_homozygous(
+            spanning_counts=spanning_counts,
+            flanking_counts=flanking_counts,
+            is_left_flank=is_left_flank,
+            mean=np.array(x[:dim]),
+            unit_var=np.array(x[dim : 2 * dim]),
+        )
+
     optim_res = minimize(
-        fun=lambda x: (
-            -calculate_log_likelihood_homozygous(
-                spanning_counts=spanning_counts,
-                flanking_counts=flanking_counts,
-                is_left_flank=is_left_flank,
-                mean=np.array(x[:dim]),
-                unit_var=np.array(x[dim : 2 * dim]),
-            )
-        ),
+        fun=objective,
         x0=np.concatenate((mean_init, unit_var_init)),
         method="L-BFGS-B",
         bounds=[mean_bound] * dim + [unit_var_bound] * dim,

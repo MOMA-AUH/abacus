@@ -636,7 +636,7 @@ def _expected_composition(reads: list[EncodedRead]) -> dict[str, int]:
     """
     spanning = [kmers for kmers, read_type, _ in reads if read_type == "spanning"]
     pools = [spanning] if spanning else [[kmers for kmers, read_type, _ in reads if read_type == side] for side in ("left", "right")]
-    expected_counts = {}
+    expected_counts: dict[str, int] = {}
     for pool in pools:
         for k in {c for kmers in pool for c in kmers}:
             # Median count (the upper one for an even number of reads)
