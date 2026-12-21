@@ -16,6 +16,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Ruff version is read from the dev dependencies in pyproject.toml
+      - uses: astral-sh/ruff-action@v4.1.0
+
+      - uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: format --check --diff
+
   tests:
     name: Tests
     runs-on: ubuntu-latest
@@ -62,6 +76,9 @@ jobs:
               tag_version = Version(os.environ['GITHUB_REF_NAME'].removeprefix('v'))
               assert tag_version == project_version, f'Tag {tag_version} does not match project version {project_version}'
           PY
+
+      - name: Type check
+        run: python -m mypy
 
       - name: Run tests
         run: python -m pytest -q
