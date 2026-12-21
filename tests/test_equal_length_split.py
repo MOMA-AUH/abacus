@@ -5,10 +5,10 @@ from abacus.equal_length_split import run_equal_length_backup_test
 from abacus.graph import get_read_calls
 from abacus.locus import Locus
 from abacus.utils import Haplotype
-from tests.helpers import make_locus, make_reads
+from tests.helpers import ReadType, make_locus, make_reads
 
 
-def _read_calls(kmer_strings: list[str], locus: Locus, flanking_sequences: dict[str, list[str]] | None = None):
+def _read_calls(kmer_strings: list[str], locus: Locus, flanking_sequences: dict[ReadType, list[str]] | None = None):
     reads = make_reads(kmer_strings, locus)
     for read_type, sequences in (flanking_sequences or {}).items():
         reads += make_reads(sequences, locus, read_type=read_type)

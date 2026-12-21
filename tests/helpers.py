@@ -8,6 +8,8 @@ from abacus.config import config
 from abacus.locus import Location, Locus, Satellite, parse_str_pattern
 from abacus.read import Read
 
+ReadType = Literal["spanning", "left", "right"]
+
 
 def make_locus(structure: str) -> Locus:
     rng = random.Random(42)
@@ -16,14 +18,16 @@ def make_locus(structure: str) -> Locus:
     sequences, skippable, breaks = parse_str_pattern(structure)
     satellites = []
     start = 1000
-    for i, (alternatives, skip) in enumerate(zip(sequences, skippable)):
+    for i, (alternatives, skip) in enumerate(zip(sequences, skippable, strict=True)):
         end = start + len(alternatives[0])
-        satellites.append(Satellite(
-            id=f"test_{i}",
-            sequences=alternatives,
-            location=Location("chr1", start, end),
-            skippable=skip,
-        ))
+        satellites.append(
+            Satellite(
+                id=f"test_{i}",
+                sequences=alternatives,
+                location=Location("chr1", start, end),
+                skippable=skip,
+            )
+        )
         start = end
     return Locus(
         id="test",
@@ -37,8 +41,13 @@ def make_locus(structure: str) -> Locus:
 
 
 def make_read(
-    name: str, sequence: str, locus: Locus, strand: str = "+", *,
-    n_soft_clipped_left: int = 0, n_soft_clipped_right: int = 0,
+    name: str,
+    sequence: str,
+    locus: Locus,
+    strand: str = "+",
+    *,
+    n_soft_clipped_left: int = 0,
+    n_soft_clipped_right: int = 0,
     qualities: list[int] | None = None,
 ) -> Read:
     return Read(
@@ -56,8 +65,12 @@ def make_read(
 
 
 def make_reads(
-    sequences: Iterable[str], locus: Locus, read_type: Literal["spanning", "left", "right"] = "spanning",
-    strand: str = "+", *, name_prefix: str | None = None,
+    sequences: Iterable[str],
+    locus: Locus,
+    read_type: ReadType = "spanning",
+    strand: str = "+",
+    *,
+    name_prefix: str | None = None,
 ) -> list[Read]:
     """Add the appropriate anchors to repeat sequences and build named reads."""
     anchors = {

@@ -79,7 +79,7 @@ def haplotype_locus(read_calls: list[ReadCall], ploidy: int) -> HaplotypingResul
 
 def _consensus_lengths(group_params: dict[Haplotype, HomozygousParameters]) -> dict[Haplotype, list[int]]:
     """Round fitted satellite counts, skipping empty or NaN estimates for absent groups."""
-    return {h: [int(round(x)) for x in p.mean] for h, p in group_params.items() if p.mean.size and not np.isnan(p.mean).any()}
+    return {h: [round(x) for x in p.mean] for h, p in group_params.items() if p.mean.size and not np.isnan(p.mean).any()}
 
 
 def _consensus_reassignment_candidates(read_calls: list[ReadCall], group_params: dict[Haplotype, HomozygousParameters]) -> list[ReadCall]:
@@ -90,7 +90,9 @@ def _consensus_reassignment_candidates(read_calls: list[ReadCall], group_params:
         return read_calls
 
     counts = np.array([read.satellite_count for read in spanning])
-    log_likelihoods = np.array([discrete_multivariate_normal_logpdf(counts, group_params[h].mean, group_params[h].unit_var) for h in haplotypes])
+    log_likelihoods = np.array(
+        [discrete_multivariate_normal_logpdf(counts, group_params[h].mean, group_params[h].unit_var) for h in haplotypes]
+    )
     # Equal allele priors, using each group's own fitted variance. A pooled consensus can
     # misrepresent one strand, so only let it decide when neither length model exceeds 75%.
     probabilities = np.exp(log_likelihoods - np.logaddexp.reduce(log_likelihoods, axis=0))

@@ -81,7 +81,9 @@ def show_catalog_callback(value: bool) -> None:
 def _process_locus(locus, ref: Fasta, sex: Sex, *, bamfile: AlignmentFile) -> dict:
     """Process a single locus and return all results as a dict."""
     with timed("locus TOTAL"):
-        logger.info("Locus: %s  |  %s  |  %s:%d-%d", locus.id, locus.structure, locus.location.chrom, locus.location.start, locus.location.end)
+        logger.info(
+            "Locus: %s  |  %s  |  %s:%d-%d", locus.id, locus.structure, locus.location.chrom, locus.location.start, locus.location.end
+        )
 
         # Get reads in locus
         with timed("get_reads_in_locus") as t:
@@ -116,7 +118,9 @@ def _process_locus(locus, ref: Fasta, sex: Sex, *, bamfile: AlignmentFile) -> di
             vcf_records = create_vcf_records(final_consensus_calls, ref, final_params, locus_is_het)
         else:
             # Filtering or consensus mapping left no reliable call; keep the locus in the VCF.
-            removal_reasons = [reason for rc in all_removed_read_calls for reason in rc.outlier_reasons] + [read.error_flags for read in unmapped_reads]
+            removal_reasons = [reason for rc in all_removed_read_calls for reason in rc.outlier_reasons] + [
+                read.error_flags for read in unmapped_reads
+            ]
             logger.warning("No call, %d reads; removal reasons: %s", len(reads), dict(Counter(removal_reasons)))
             vcf_records = create_no_call_records(locus, ref, len(reads))
         logger.info("Locus computed")
@@ -149,10 +153,15 @@ def _process_locus(locus, ref: Fasta, sex: Sex, *, bamfile: AlignmentFile) -> di
         haplotyping_df = haplotyping_df.merge(satellite_df, on="idx", how="left")
         final_parameter_summary_df = final_parameter_summary_df.merge(satellite_df, on="idx", how="left")
         # Catalog thresholds and the status of each estimate, for the report
-        final_parameter_summary_df["benign_max"] = pd.array([locus.satellites[i].benign_max for i in final_parameter_summary_df["idx"]], dtype="Int64")
-        final_parameter_summary_df["pathogenic_min"] = pd.array([locus.satellites[i].pathogenic_min for i in final_parameter_summary_df["idx"]], dtype="Int64")
+        final_parameter_summary_df["benign_max"] = pd.array(
+            [locus.satellites[i].benign_max for i in final_parameter_summary_df["idx"]], dtype="Int64"
+        )
+        final_parameter_summary_df["pathogenic_min"] = pd.array(
+            [locus.satellites[i].pathogenic_min for i in final_parameter_summary_df["idx"]], dtype="Int64"
+        )
         final_parameter_summary_df["status"] = [
-            locus.satellites[i].status(m) for i, m in zip(final_parameter_summary_df["idx"], final_parameter_summary_df["mean"])
+            locus.satellites[i].status(m)
+            for i, m in zip(final_parameter_summary_df["idx"], final_parameter_summary_df["mean"], strict=True)
         ]
         test_parameter_summary_df = test_parameter_summary_df.merge(satellite_df, on="idx", how="left")
 
@@ -640,7 +649,16 @@ def abacus(
     vcf_records_tmp = tmp_dir / "vcf_records.tmp"
 
     # Remove any existing temp files from previous runs with the same VCF to avoid appending to old results
-    for _f in [reads_csv, filtered_reads_csv, consensus_csv, haplotypes_csv, summary_csv, final_param_summary_csv, test_params_summary_csv, vcf_records_tmp]:
+    for _f in [
+        reads_csv,
+        filtered_reads_csv,
+        consensus_csv,
+        haplotypes_csv,
+        summary_csv,
+        final_param_summary_csv,
+        test_params_summary_csv,
+        vcf_records_tmp,
+    ]:
         _f.unlink(missing_ok=True)
 
     summary_paths = {
@@ -735,7 +753,7 @@ def abacus(
             logger.error("Report generation failed. VCF saved at %s; report inputs retained at %s", vcf, tmp_dir)
             raise typer.Exit(code=1) from None
 
-    retained_paths = set()
+    retained_paths: set[Path] = set()
     if keep_summaries:
         retained_paths.update(summary_paths.values())
     if keep_read_summaries:

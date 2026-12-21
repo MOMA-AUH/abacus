@@ -72,11 +72,15 @@ def _join(values) -> str:
 def _satellite_kmers(consensus_call: ConsensusCall, satellite_idx: int) -> list[str]:
     """Consensus kmers aligned to one satellite of the locus."""
     # Satellite and break nodes match the kmers one-to-one; sub-satellite nodes have no kmer of their own
-    path = [node for node in consensus_call.alignment.path if ("sub_" in node or "satellite_" in node or "break" in node) and not node.startswith("sub_")]
+    path = [
+        node
+        for node in consensus_call.alignment.path
+        if ("sub_" in node or "satellite_" in node or "break" in node) and not node.startswith("sub_")
+    ]
     is_satellite = ["satellite" in node and int(node.removeprefix("satellite_").split("_")[0]) == satellite_idx for node in path]
 
     kmers = consensus_call.obs_kmer_string.split("|")
-    return [kmer for kmer, keep in zip(kmers, is_satellite) if keep]
+    return [kmer for kmer, keep in zip(kmers, is_satellite, strict=False) if keep]
 
 
 def create_vcf_records(
@@ -125,7 +129,11 @@ def create_vcf_records(
 
         # Estimated total repeat units, with the confidence interval as offsets from the estimate
         truc = [params.mean[i] for params in alt_params]
-        citruc = [bound for params, est in zip(alt_params, truc) for bound in (params.mean_ci_low[i] - est, params.mean_ci_high[i] - est)]
+        citruc = [
+            bound
+            for params, est in zip(alt_params, truc, strict=True)
+            for bound in (params.mean_ci_low[i] - est, params.mean_ci_high[i] - est)
+        ]
 
         # SVLEN is the reference length; a repeat absent from the reference has SVLEN 1
         svlen = max(satellite.location.end - satellite.location.start, 1)

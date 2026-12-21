@@ -218,9 +218,7 @@ def _initial_consensus(reads: list[EncodedRead], length: int) -> str:
     # 2. Pick each position's winner, preferring support from every strand.
     consensus = []
     for pos, votes in enumerate(position_votes):
-        eligible = {
-            k: w for k, w in votes.items() if _on_every_strand(strands_seen, pos, k, strands_present)
-        } or votes
+        eligible = {k: w for k, w in votes.items() if _on_every_strand(strands_seen, pos, k, strands_present)} or votes
         if eligible:
             # Rank by position vote first, then overall frequency to break ties.
             consensus.append(max(eligible, key=lambda k: (eligible[k], kmer_totals[k])))
@@ -361,7 +359,9 @@ class _ColumnVotes:
         exact = self.read_support[pos].get(current, 0)
         if nearby.bit_count() < exact.bit_count():
             return False
-        proposed_strands = {strand for offset in range(-STRAND_MARGIN, STRAND_MARGIN + 1) for strand in self.strands_seen.get((pos + offset, kmer), ())}
+        proposed_strands = {
+            strand for offset in range(-STRAND_MARGIN, STRAND_MARGIN + 1) for strand in self.strands_seen.get((pos + offset, kmer), ())
+        }
         return len(proposed_strands) >= len(self.strands_seen.get((pos, current), ()))
 
 
@@ -636,7 +636,7 @@ def _expected_composition(reads: list[EncodedRead]) -> dict[str, int]:
     """
     spanning = [kmers for kmers, read_type, _ in reads if read_type == "spanning"]
     pools = [spanning] if spanning else [[kmers for kmers, read_type, _ in reads if read_type == side] for side in ("left", "right")]
-    expected_counts = {}
+    expected_counts: dict[str, int] = {}
     for pool in pools:
         for k in {c for kmers in pool for c in kmers}:
             # Median count (the upper one for an even number of reads)

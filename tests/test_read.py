@@ -155,7 +155,8 @@ def test_5mc_probs_with_empty_mm_blocks(case: str, expected: str, mm_tag: str) -
     fixture = Path(__file__).parent / "data" / "empty_mm" / f"{case}.sam"
     # Isolate native crashes while keeping the assertions in ordinary Python.
     process = multiprocessing.get_context("spawn").Process(
-        target=check_5mc_probs, args=(fixture, mm_tag, expected),
+        target=check_5mc_probs,
+        args=(fixture, mm_tag, expected),
     )
     process.start()
     try:

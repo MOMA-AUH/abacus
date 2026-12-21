@@ -298,7 +298,11 @@ def run_equal_length_backup_test(
 
     # Compute position interval from spanning reads (first len(spanning_reads) rows in MSA)
     spanning_msa = msa[: len(spanning_reads)]
-    kmer_indices = [_get_kmer_index_at_msa_col(row, best_col, anchor_chars, missing_end_char) for row in spanning_msa if row[best_col] != missing_end_char]
+    kmer_indices = [
+        _get_kmer_index_at_msa_col(row, best_col, anchor_chars, missing_end_char)
+        for row in spanning_msa
+        if row[best_col] != missing_end_char
+    ]
     position_min = int(min(kmer_indices)) if kmer_indices else -1
     position_max = int(max(kmer_indices)) if kmer_indices else -1
 

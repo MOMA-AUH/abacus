@@ -12,15 +12,11 @@ from abacus.locus import Location, Satellite, create_satellites, load_loci_from_
 
 def _make_fasta_mock(anchor_len=20):
     """Return a mock pyfaidx.Fasta that yields N-filled anchor strings."""
-    seq_mock = MagicMock()
-    seq_mock.__getitem__ = MagicMock(return_value="N" * anchor_len)
-    seq_mock.__str__ = MagicMock(return_value="N" * anchor_len)
-
     chrom_mock = MagicMock()
-    chrom_mock.__getitem__ = MagicMock(return_value=seq_mock)
+    chrom_mock.__getitem__.return_value = "N" * anchor_len
 
     fasta_mock = MagicMock()
-    fasta_mock.__getitem__ = MagicMock(return_value=chrom_mock)
+    fasta_mock.__getitem__.return_value = chrom_mock
     return fasta_mock
 
 
@@ -42,7 +38,7 @@ def load_catalog(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "structure, expected_n_satellites, expected_skippable",
+    ("structure", "expected_n_satellites", "expected_skippable"),
     [
         ("(GT)*", 1, [True]),
         ("(CAG)+", 1, [False]),
@@ -252,7 +248,7 @@ def test_load_loci_thresholds(load_catalog, entry, expected_thresholds):
 
 
 @pytest.mark.parametrize(
-    "thresholds, match",
+    ("thresholds", "match"),
     [
         ({"BenignMax": 26}, "must be a list with one value per satellite"),
         ({"BenignMax": [26]}, "must be a list with one value per satellite"),
@@ -275,7 +271,7 @@ def test_load_loci_invalid_thresholds_raise(load_catalog, thresholds, match):
 
 
 @pytest.mark.parametrize(
-    "benign_max, pathogenic_min, count, expected",
+    ("benign_max", "pathogenic_min", "count", "expected"),
     [
         (None, None, 100, None),
         (26, 36, 26, "normal"),
@@ -289,5 +285,7 @@ def test_load_loci_invalid_thresholds_raise(load_catalog, thresholds, match):
     ],
 )
 def test_satellite_status(benign_max, pathogenic_min, count, expected):
-    satellite = Satellite(id="s", sequences=["CAG"], location=Location("chr1", 0, 3), skippable=True, benign_max=benign_max, pathogenic_min=pathogenic_min)
+    satellite = Satellite(
+        id="s", sequences=["CAG"], location=Location("chr1", 0, 3), skippable=True, benign_max=benign_max, pathogenic_min=pathogenic_min
+    )
     assert satellite.status(count) == expected

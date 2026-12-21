@@ -325,7 +325,9 @@ class GraphAlignment(Read):
         # Overlap-only anchors require a query end within max_trim; otherwise require
         # the outer anchor. Use graph alignment coordinates, ignoring BAM soft clips.
         self.has_left_anchor = "left_anchor_overlap" in self.path and ("left_anchor" in self.path or self.query_start <= config.max_trim)
-        self.has_right_anchor = "right_anchor_overlap" in self.path and ("right_anchor" in self.path or self.query_length - self.query_end <= config.max_trim)
+        self.has_right_anchor = "right_anchor_overlap" in self.path and (
+            "right_anchor" in self.path or self.query_length - self.query_end <= config.max_trim
+        )
 
         # Determine alignment type
         if self.has_left_anchor and self.has_right_anchor:
@@ -398,7 +400,9 @@ class GraphAlignment(Read):
 
         # Remove known padding by query count, excluding unaligned query ends.
         left_query_bases = max(0, self.n_left_synthetic_bases - self.query_start) if self.n_left_synthetic_bases else None
-        right_query_bases = max(0, self.n_right_synthetic_bases - (self.query_length - self.query_end)) if self.n_right_synthetic_bases else None
+        right_query_bases = (
+            max(0, self.n_right_synthetic_bases - (self.query_length - self.query_end)) if self.n_right_synthetic_bases else None
+        )
 
         # Existing biological overlap may contain indels; measure it from the alignment.
         if left_query_bases is not None and self.n_left_synthetic_bases < len(self.locus.left_anchor) and trim_start > 0:
@@ -416,7 +420,9 @@ class GraphAlignment(Read):
         self.str_sequence_synced = _trim_anchor_list(locus_sequence_synced, trim_start, trim_end, left_query_bases, right_query_bases)
         self.str_qualities_synced = _trim_anchor_list(locus_quals_synced, trim_start, trim_end, left_query_bases, right_query_bases)
         self.str_mod_5mc_synced = _trim_anchor_list(locus_mod_5mc_synced, trim_start, trim_end, left_query_bases, right_query_bases)
-        self.str_cigar_synced = _trim_anchor_list(locus_cigar_synced, trim_start, trim_end, left_query_bases, right_query_bases, is_cigar=True)
+        self.str_cigar_synced = _trim_anchor_list(
+            locus_cigar_synced, trim_start, trim_end, left_query_bases, right_query_bases, is_cigar=True
+        )
 
     def split_slipped_copies(self) -> None:
         """Split over-long satellite copies that are really several copies, so they count right.
@@ -693,13 +699,13 @@ def create_repeat_graph(locus: Locus) -> nx.DiGraph:
     right_anchor = locus.right_anchor[config.min_anchor_overlap :]
     right_anchor_overlap = locus.right_anchor[: config.min_anchor_overlap]
 
-    graph = nx.DiGraph()
+    graph: nx.DiGraph[str] = nx.DiGraph()
     graph.add_node("left_anchor", sequence=left_anchor)
     graph.add_node("left_anchor_overlap", sequence=left_anchor_overlap)
     graph.add_edge("left_anchor", "left_anchor_overlap")
     previous_nodes = ["left_anchor_overlap"]
 
-    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks)):
+    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks, strict=False)):
         if pre_break:
             previous_nodes = _add_break_to_graph(graph, pre_break, f"break_{i}", previous_nodes)
 
@@ -749,13 +755,13 @@ def create_linear_graph(locus: Locus, satellite_counts: list[int]) -> nx.DiGraph
     right_anchor = locus.right_anchor[config.min_anchor_overlap :]
     right_anchor_overlap = locus.right_anchor[: config.min_anchor_overlap]
 
-    graph = nx.DiGraph()
+    graph: nx.DiGraph[str] = nx.DiGraph()
     graph.add_node("left_anchor", sequence=left_anchor)
     graph.add_node("left_anchor_overlap", sequence=left_anchor_overlap)
     graph.add_edge("left_anchor", "left_anchor_overlap")
     previous_nodes = ["left_anchor_overlap"]
 
-    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks)):
+    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks, strict=False)):
         if pre_break:
             previous_nodes = _add_break_to_graph(graph, pre_break, f"break_{i}", previous_nodes)
 
@@ -804,7 +810,7 @@ def get_graph_alignments(reads: list[Read], graph: nx.DiGraph) -> list[GraphAlig
         path = gaf_line.split("\t")[5]
         return len(set(re.findall(r"[><]([^><]+)", path)) & ANCHOR_NODES)
 
-    gaf_lines_by_read_name = {}
+    gaf_lines_by_read_name: dict[str, str] = {}
     for line in output_string.splitlines():
         if not line:
             continue
@@ -835,7 +841,7 @@ def get_kmer_string(locus: Locus, synced_list: list[str], satellite_copy_lengths
     # Add case for easy looping
     satellite_copy_lengths_loop = [*satellite_copy_lengths, []]
 
-    for lengths, brk in zip(satellite_copy_lengths_loop, breaks):
+    for lengths, brk in zip(satellite_copy_lengths_loop, breaks, strict=True):
         if brk != "":
             # Add observed break
             kmers.append("".join(synced_list[pos : pos + len(brk)]))
@@ -870,7 +876,7 @@ def get_ambiguous_terminal_length(aln: GraphAlignment, locus: Locus) -> int:
     # Locate each observed satellite run; break sequences occupy their own kmer entries.
     runs = []
     position = 0
-    for count, brk in zip(satellite_counts, locus.breaks):
+    for count, brk in zip(satellite_counts, locus.breaks, strict=False):
         position += bool(brk)
         if count:
             runs.append((position, position + count))

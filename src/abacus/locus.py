@@ -180,7 +180,9 @@ def create_satellites(
 ) -> list[Satellite]:
     # Check if correct number of satellite ids
     if len(satellites_seq) != len(satelitte_ids):
-        error_message = f"Locus {locus_id}: Mismatch between number of satellites ({len(satellites_seq)}) and satellite IDs ({len(satelitte_ids)})"
+        error_message = (
+            f"Locus {locus_id}: Mismatch between number of satellites ({len(satellites_seq)}) and satellite IDs ({len(satelitte_ids)})"
+        )
         raise ValueError(error_message)
 
     # Check if correct number of satellites and locations
@@ -267,6 +269,6 @@ def parse_region(reference_region: list[str]) -> tuple[Location, list[Location]]
     # Create locus and satellite locations
     chrom = chroms[0]
     locus_location = Location(chrom=chrom, start=min(starts), end=max(ends))
-    satellite_locations = [Location(chrom=chrom, start=start, end=end) for start, end in zip(starts, ends)]
+    satellite_locations = [Location(chrom=chrom, start=start, end=end) for start, end in zip(starts, ends, strict=True)]
 
     return locus_location, satellite_locations

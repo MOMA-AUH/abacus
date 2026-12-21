@@ -939,7 +939,11 @@ def test_haplotype_locus(
     """Check final groups, estimates, and consensus through the mapped-read workflow."""
     locus = make_locus(structure)
 
-    reads = make_reads(spanning_sequences, locus) + make_reads(left_flanking_sequences, locus, "left") + make_reads(right_flanking_sequences, locus, "right")
+    reads = (
+        make_reads(spanning_sequences, locus)
+        + make_reads(left_flanking_sequences, locus, "left")
+        + make_reads(right_flanking_sequences, locus, "right")
+    )
 
     # Map real reads, then run the same haplotyping workflow used by the caller.
     read_calls, _ = get_read_calls(reads, locus)
@@ -969,7 +973,9 @@ def test_haplotype_locus(
         for haplotype, expected_sequence in expected_consensus.items():
             # A set lists every acceptable consensus, for cases whose estimate may differ by a unit
             allowed = expected_sequence if isinstance(expected_sequence, set) else {expected_sequence}
-            assert observed_consensus.get(haplotype) in allowed, f"Expected {haplotype} consensus {expected_sequence}, got {observed_consensus.get(haplotype)}"
+            assert observed_consensus.get(haplotype) in allowed, (
+                f"Expected {haplotype} consensus {expected_sequence}, got {observed_consensus.get(haplotype)}"
+            )
 
 
 @pytest.mark.parametrize(

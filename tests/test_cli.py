@@ -16,8 +16,7 @@ def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path
     rng = random.Random(42)
     cases = [("chr1", "GAA", 20), ("chr2", "CAG", 10)]
     sequences = {
-        chrom: "".join(rng.choices("ACGT", k=600)) + motif * count + "".join(rng.choices("ACGT", k=600))
-        for chrom, motif, count in cases
+        chrom: "".join(rng.choices("ACGT", k=600)) + motif * count + "".join(rng.choices("ACGT", k=600)) for chrom, motif, count in cases
     }
     reference = tmp_path / "reference.fa"
     reference.write_text("".join(f">{chrom}\n{sequence}\n" for chrom, sequence in sequences.items()))
@@ -34,23 +33,39 @@ def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path
                 read.reference_id = tid
                 read.reference_start = 0
                 read.mapping_quality = 60
-                read.cigar = [(0, len(sequence))]
+                read.cigartuples = [(0, len(sequence))]
                 read.query_qualities = pysam.qualitystring_to_array("I" * len(sequence))
                 output.write(read)
     pysam.index(str(bam))
     catalog = tmp_path / "catalog.json"
-    catalog.write_text(json.dumps([
-        {"LocusId": f"SMOKE_{chrom}", "LocusStructure": f"({motif})*", "ReferenceRegion": f"{chrom}:600-{600 + len(motif) * count}"}
-        for chrom, motif, count in cases
-    ]))
+    catalog.write_text(
+        json.dumps(
+            [
+                {"LocusId": f"SMOKE_{chrom}", "LocusStructure": f"({motif})*", "ReferenceRegion": f"{chrom}:600-{600 + len(motif) * count}"}
+                for chrom, motif, count in cases
+            ]
+        )
+    )
 
     records = []
     for threads in (1, 2):
         vcf = tmp_path / f"output-{threads}.vcf"
         command = [
-            "abacus", "--bam", str(bam), "--ref", str(reference), "--str-catalog", str(catalog),
-            "--sample-id", "dependency_smoke", "--vcf", str(vcf), "--threads", str(threads),
-            "--log-file", str(tmp_path / f"run-{threads}.log"),
+            "abacus",
+            "--bam",
+            str(bam),
+            "--ref",
+            str(reference),
+            "--str-catalog",
+            str(catalog),
+            "--sample-id",
+            "dependency_smoke",
+            "--vcf",
+            str(vcf),
+            "--threads",
+            str(threads),
+            "--log-file",
+            str(tmp_path / f"run-{threads}.log"),
         ]
         if threads == 1:
             command += ["--report", str(tmp_path / "report.html")]
