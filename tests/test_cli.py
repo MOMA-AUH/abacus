@@ -6,6 +6,7 @@ from importlib.metadata import version
 from importlib.resources import files
 
 import pysam
+import pytest
 
 
 def write_smoke_inputs(directory):
@@ -77,3 +78,33 @@ def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path
     assert "dependency_smoke" in report
     logo = files("abacus").joinpath("img/logo.png").read_bytes()
     assert base64.b64encode(logo).decode() in report
+
+
+@pytest.mark.parametrize("alignment_format", ["bam", "cram"])
+def test_installed_cli_finds_indexes_beside_symlinks(tmp_path, alignment_format):
+    """Workflow managers stage each input as a symlink to a different directory (#35)."""
+    reference, bam, catalog = write_smoke_inputs(tmp_path)
+    alignment, alignment_index = bam, bam.with_suffix(".bam.bai")
+    if alignment_format == "cram":
+        alignment = tmp_path / "reads.cram"
+        pysam.view("-C", "-T", str(reference), "-o", str(alignment), str(bam), catch_stdout=False)
+        pysam.index(str(alignment))
+        alignment_index = alignment.with_suffix(".cram.crai")
+
+    run = tmp_path / "run"
+    run.mkdir()
+    for number, path in enumerate([alignment, alignment_index, reference, reference.with_suffix(".fa.fai")]):
+        target = tmp_path / f"store_{number}" / path.name
+        target.parent.mkdir()
+        path.rename(target)
+        (run / path.name).symlink_to(target)
+
+    command = [
+        "abacus", "--bam", alignment.name, "--ref", reference.name, "--str-catalog", str(catalog),
+        "--sample-id", "symlinks", "--vcf", "output.vcf", "--log-file", "run.log",
+    ]
+    subprocess.run(command, cwd=run, check=True, timeout=180)
+    rows = [line for line in (run / "output.vcf").read_text().splitlines() if not line.startswith("#")]
+    assert [row.split("\t")[6] for row in rows] == ["PASS", "PASS"]
+    # No index written beside the symlink targets
+    assert [path.name for path in (tmp_path / "store_2").iterdir()] == ["reference.fa"]
