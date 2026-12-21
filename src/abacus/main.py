@@ -185,7 +185,7 @@ def abacus(
             file_okay=True,
             dir_okay=False,
             readable=True,
-            resolve_path=True,
+            resolve_path=False,
         ),
     ],
     ref: Annotated[
@@ -199,7 +199,7 @@ def abacus(
             file_okay=True,
             dir_okay=False,
             readable=True,
-            resolve_path=True,
+            resolve_path=False,
         ),
     ],
     # Outputs
@@ -536,6 +536,9 @@ def abacus(
         help="Print the built-in STR catalog to stdout and exit.",
     ),
 ) -> None:
+
+    # Keep symlinks unresolved: indexes are looked up beside the given paths
+    bam, ref = bam.absolute(), ref.absolute()
 
     # Setup logging to file
     set_log_file_handler(logger, log_file)

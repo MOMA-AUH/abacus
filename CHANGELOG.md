@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     
 ## [Unreleased]
 
+### Fixed
+- `--bam` and `--ref` no longer follow symlinks, so BAM/CRAM and FASTA indexes are found beside the given paths, as when a workflow manager stages each input as a symlink to a different directory ([#35](https://github.com/MOMA-AUH/abacus/issues/35))
+
 ## [3.0.0] - 2026-11-17
 
 ### Added
