@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     
 ## [Unreleased]
 
+### Added
+- Ruff linting and formatting, and mypy type checking, in the development dependencies and CI
+
 ## [3.0.0] - 2026-11-17
 
 ### Added
