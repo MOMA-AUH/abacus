@@ -8,21 +8,17 @@ from importlib.resources import files
 import pysam
 
 
-def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path):
-    assert version("abacus") in subprocess.check_output(["abacus", "--version"], cwd=tmp_path, text=True, timeout=30)
-    assert json.loads(subprocess.check_output(["abacus", "--show-catalog"], cwd=tmp_path, text=True, timeout=30))
-    subprocess.run(["abacus", "--help"], cwd=tmp_path, check=True, timeout=30)
-
+def write_smoke_inputs(directory):
     rng = random.Random(42)
     cases = [("chr1", "GAA", 20), ("chr2", "CAG", 10)]
     sequences = {
         chrom: "".join(rng.choices("ACGT", k=600)) + motif * count + "".join(rng.choices("ACGT", k=600))
         for chrom, motif, count in cases
     }
-    reference = tmp_path / "reference.fa"
+    reference = directory / "reference.fa"
     reference.write_text("".join(f">{chrom}\n{sequence}\n" for chrom, sequence in sequences.items()))
     pysam.faidx(str(reference))
-    bam = tmp_path / "reads.bam"
+    bam = directory / "reads.bam"
     header = {"HD": {"VN": "1.6", "SO": "coordinate"}, "SQ": [{"SN": chrom, "LN": len(seq)} for chrom, seq in sequences.items()]}
     with pysam.AlignmentFile(str(bam), "wb", header=header) as output:
         for tid, (chrom, sequence) in enumerate(sequences.items()):
@@ -38,11 +34,20 @@ def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path
                 read.query_qualities = pysam.qualitystring_to_array("I" * len(sequence))
                 output.write(read)
     pysam.index(str(bam))
-    catalog = tmp_path / "catalog.json"
+    catalog = directory / "catalog.json"
     catalog.write_text(json.dumps([
         {"LocusId": f"SMOKE_{chrom}", "LocusStructure": f"({motif})*", "ReferenceRegion": f"{chrom}:600-{600 + len(motif) * count}"}
         for chrom, motif, count in cases
     ]))
+    return reference, bam, catalog
+
+
+def test_installed_cli_writes_report_and_matching_serial_parallel_calls(tmp_path):
+    assert version("abacus") in subprocess.check_output(["abacus", "--version"], cwd=tmp_path, text=True, timeout=30)
+    assert json.loads(subprocess.check_output(["abacus", "--show-catalog"], cwd=tmp_path, text=True, timeout=30))
+    subprocess.run(["abacus", "--help"], cwd=tmp_path, check=True, timeout=30)
+
+    reference, bam, catalog = write_smoke_inputs(tmp_path)
 
     records = []
     for threads in (1, 2):
