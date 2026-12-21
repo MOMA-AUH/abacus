@@ -79,7 +79,7 @@ def haplotype_locus(read_calls: list[ReadCall], ploidy: int) -> HaplotypingResul
 
 def _consensus_lengths(group_params: dict[Haplotype, HomozygousParameters]) -> dict[Haplotype, list[int]]:
     """Round fitted satellite counts, skipping empty or NaN estimates for absent groups."""
-    return {h: [int(round(x)) for x in p.mean] for h, p in group_params.items() if p.mean.size and not np.isnan(p.mean).any()}
+    return {h: [round(x) for x in p.mean] for h, p in group_params.items() if p.mean.size and not np.isnan(p.mean).any()}
 
 
 def _consensus_reassignment_candidates(read_calls: list[ReadCall], group_params: dict[Haplotype, HomozygousParameters]) -> list[ReadCall]:

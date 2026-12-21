@@ -423,7 +423,7 @@ def test_flanking_remap_preserves_repeat_with_anchor_deletion(read_type):
 
 
 @pytest.mark.parametrize(
-    "structure, read, expected_satellite_counts, expected_str_reference",
+    ("structure", "read", "expected_satellite_counts", "expected_str_reference"),
     [
         # Single satellite tests
         pytest.param(
@@ -709,7 +709,7 @@ def test_get_satellite_copy_lengths_from_path(structure, read, expected_satellit
 
 
 @pytest.mark.parametrize(
-    "structure, read, expected_expected_kmer_string, expected_observed_kmer_string",
+    ("structure", "read", "expected_expected_kmer_string", "expected_observed_kmer_string"),
     [
         pytest.param(
             "(CAG)*",

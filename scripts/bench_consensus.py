@@ -156,7 +156,10 @@ def run(suite: str, label: str, settings: dict) -> None:
 
 def compare(a: str, b: str) -> None:
     ra, rb = (json.loads((RESULTS / f"{x}.json").read_text()) for x in (a, b))
-    key = lambda r: (r["length"], r["depth"], r["error"], r["bad"], r["rep"])
+
+    def key(r: dict) -> tuple:
+        return (r["length"], r["depth"], r["error"], r["bad"], r["rep"])
+
     rb_by_key = {key(r): r for r in rb}
     better = worse = 0
     cells: dict[tuple, list] = {}

@@ -42,7 +42,7 @@ def load_catalog(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "structure, expected_n_satellites, expected_skippable",
+    ("structure", "expected_n_satellites", "expected_skippable"),
     [
         ("(GT)*", 1, [True]),
         ("(CAG)+", 1, [False]),
@@ -252,7 +252,7 @@ def test_load_loci_thresholds(load_catalog, entry, expected_thresholds):
 
 
 @pytest.mark.parametrize(
-    "thresholds, match",
+    ("thresholds", "match"),
     [
         ({"BenignMax": 26}, "must be a list with one value per satellite"),
         ({"BenignMax": [26]}, "must be a list with one value per satellite"),
@@ -275,7 +275,7 @@ def test_load_loci_invalid_thresholds_raise(load_catalog, thresholds, match):
 
 
 @pytest.mark.parametrize(
-    "benign_max, pathogenic_min, count, expected",
+    ("benign_max", "pathogenic_min", "count", "expected"),
     [
         (None, None, 100, None),
         (26, 36, 26, "normal"),

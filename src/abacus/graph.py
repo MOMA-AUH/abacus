@@ -705,7 +705,7 @@ def create_repeat_graph(locus: Locus) -> nx.DiGraph:
     graph.add_edge("left_anchor", "left_anchor_overlap")
     previous_nodes = ["left_anchor_overlap"]
 
-    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks)):
+    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks, strict=False)):
         if pre_break:
             previous_nodes = _add_break_to_graph(graph, pre_break, f"break_{i}", previous_nodes)
 
@@ -761,7 +761,7 @@ def create_linear_graph(locus: Locus, satellite_counts: list[int]) -> nx.DiGraph
     graph.add_edge("left_anchor", "left_anchor_overlap")
     previous_nodes = ["left_anchor_overlap"]
 
-    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks)):
+    for i, (satellite, pre_break) in enumerate(zip(locus.satellites, locus.breaks, strict=False)):
         if pre_break:
             previous_nodes = _add_break_to_graph(graph, pre_break, f"break_{i}", previous_nodes)
 
@@ -841,7 +841,7 @@ def get_kmer_string(locus: Locus, synced_list: list[str], satellite_copy_lengths
     # Add case for easy looping
     satellite_copy_lengths_loop = [*satellite_copy_lengths, []]
 
-    for lengths, brk in zip(satellite_copy_lengths_loop, breaks):
+    for lengths, brk in zip(satellite_copy_lengths_loop, breaks, strict=True):
         if brk != "":
             # Add observed break
             kmers.append("".join(synced_list[pos : pos + len(brk)]))
@@ -876,7 +876,7 @@ def get_ambiguous_terminal_length(aln: GraphAlignment, locus: Locus) -> int:
     # Locate each observed satellite run; break sequences occupy their own kmer entries.
     runs = []
     position = 0
-    for count, brk in zip(satellite_counts, locus.breaks):
+    for count, brk in zip(satellite_counts, locus.breaks, strict=False):
         position += bool(brk)
         if count:
             runs.append((position, position + count))

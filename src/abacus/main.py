@@ -160,7 +160,8 @@ def _process_locus(locus, ref: Fasta, sex: Sex, *, bamfile: AlignmentFile) -> di
             [locus.satellites[i].pathogenic_min for i in final_parameter_summary_df["idx"]], dtype="Int64"
         )
         final_parameter_summary_df["status"] = [
-            locus.satellites[i].status(m) for i, m in zip(final_parameter_summary_df["idx"], final_parameter_summary_df["mean"])
+            locus.satellites[i].status(m)
+            for i, m in zip(final_parameter_summary_df["idx"], final_parameter_summary_df["mean"], strict=True)
         ]
         test_parameter_summary_df = test_parameter_summary_df.merge(satellite_df, on="idx", how="left")
 

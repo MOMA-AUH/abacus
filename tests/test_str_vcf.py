@@ -41,7 +41,7 @@ def info_values(record: str) -> dict[str, str]:
 
 def format_values(record: str) -> dict[str, str]:
     fields = record.split("\t")
-    return dict(zip(fields[8].split(":"), fields[9].split(":")))
+    return dict(zip(fields[8].split(":"), fields[9].split(":"), strict=True))
 
 
 def test_header_follows_vcf_4_5(ref_path: Path):

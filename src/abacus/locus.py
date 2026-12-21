@@ -269,6 +269,6 @@ def parse_region(reference_region: list[str]) -> tuple[Location, list[Location]]
     # Create locus and satellite locations
     chrom = chroms[0]
     locus_location = Location(chrom=chrom, start=min(starts), end=max(ends))
-    satellite_locations = [Location(chrom=chrom, start=start, end=end) for start, end in zip(starts, ends)]
+    satellite_locations = [Location(chrom=chrom, start=start, end=end) for start, end in zip(starts, ends, strict=True)]
 
     return locus_location, satellite_locations

@@ -16,7 +16,7 @@ def make_locus(structure: str) -> Locus:
     sequences, skippable, breaks = parse_str_pattern(structure)
     satellites = []
     start = 1000
-    for i, (alternatives, skip) in enumerate(zip(sequences, skippable)):
+    for i, (alternatives, skip) in enumerate(zip(sequences, skippable, strict=True)):
         end = start + len(alternatives[0])
         satellites.append(
             Satellite(

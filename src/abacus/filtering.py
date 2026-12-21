@@ -171,7 +171,7 @@ def detect_length_outliers(grouped_read_calls: list[ReadCall]) -> list[ReadCall]
 
             candidates = [
                 (candidate, length)
-                for candidate, length in zip(spanning, lengths)
+                for candidate, length in zip(spanning, lengths, strict=True)
                 if (length < lower_robust or length > upper_robust) and (length < lower_tol or length > upper_tol)
             ]
 

@@ -7,7 +7,6 @@ from abacus.graph import get_read_calls
 from abacus.utils import Haplotype
 from tests.helpers import make_locus, make_read, make_reads
 
-
 # Real GIPC1 flanks, around a (CCG)* repeat
 GIPC1_LEFT_FLANK = "GCAGGCCCGCGACCCCCGAGGCCCCCGGAGCAGACACATCCTTCTCGCAGAGGCCACTCACCTGCTC"
 GIPC1_RIGHT_FLANK = "CTGCCTCCGCCTCCCCGTGCGCACCCGGCTCGGCCCTCCGCAAACTCCAGACCGGGCCTCTCCCG"
