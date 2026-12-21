@@ -30,7 +30,7 @@ dependencies = [
 abacus = "abacus.main:app"
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "ruff==0.17.8", "mypy"]
+dev = ["pytest", "pytest-cov", "ruff==0.17.8", "mypy", "pandas-stubs", "scipy-stubs", "types-networkx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -53,3 +53,14 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 # faulthandler must be enabled before the remaining imports
 "src/abacus/main.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "tests"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["pyfaidx", "spoa"]
+ignore_missing_imports = true
