@@ -289,5 +289,7 @@ def test_load_loci_invalid_thresholds_raise(load_catalog, thresholds, match):
     ],
 )
 def test_satellite_status(benign_max, pathogenic_min, count, expected):
-    satellite = Satellite(id="s", sequences=["CAG"], location=Location("chr1", 0, 3), skippable=True, benign_max=benign_max, pathogenic_min=pathogenic_min)
+    satellite = Satellite(
+        id="s", sequences=["CAG"], location=Location("chr1", 0, 3), skippable=True, benign_max=benign_max, pathogenic_min=pathogenic_min
+    )
     assert satellite.status(count) == expected

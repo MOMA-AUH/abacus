@@ -23,6 +23,7 @@ Suites:
   single-unit interruptions - with half the reads flanking.
 - high_depth: CAG alleles at depths 100-500, spanning reads only, for consensus runtime scaling.
 """
+
 import json
 import random
 import sys
@@ -83,7 +84,9 @@ def shift_boundaries(truth: list[str], rate: float, rng: random.Random) -> list[
     return units
 
 
-def simulate_read(truth: list[str], sub: float, indel: float, swap: float, strand: str, systematic: dict[int, str], rng: random.Random) -> list[str]:
+def simulate_read(
+    truth: list[str], sub: float, indel: float, swap: float, strand: str, systematic: dict[int, str], rng: random.Random
+) -> list[str]:
     read = []
     for p, kmer in enumerate(shift_boundaries(truth, swap, rng)):
         if strand == "-" and p in systematic and rng.random() < 0.5:
@@ -118,7 +121,15 @@ def run_cell(kind: str, length: int, depth: int, error: str, bad: float, rep: in
     t0 = time.perf_counter()
     consensus = consensus_search.find_consensus(reads, length, **settings)
     elapsed = time.perf_counter() - t0
-    return {"length": length, "depth": depth, "error": error, "bad": bad, "rep": rep, "dist": Levenshtein.distance(consensus, truth), "time": elapsed}
+    return {
+        "length": length,
+        "depth": depth,
+        "error": error,
+        "bad": bad,
+        "rep": rep,
+        "dist": Levenshtein.distance(consensus, truth),
+        "time": elapsed,
+    }
 
 
 def error_rate(result: dict) -> float:
@@ -138,7 +149,9 @@ def run(suite: str, label: str, settings: dict) -> None:
         results = pool.starmap(run_cell, cells)
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{label}.json").write_text(json.dumps(results))
-    print(f"{label}: {len(results)} runs in {time.perf_counter() - t0:.1f}s, {summary(results)}, total time {sum(r['time'] for r in results):.1f}s")
+    print(
+        f"{label}: {len(results)} runs in {time.perf_counter() - t0:.1f}s, {summary(results)}, total time {sum(r['time'] for r in results):.1f}s"
+    )
 
 
 def compare(a: str, b: str) -> None:
@@ -155,13 +168,17 @@ def compare(a: str, b: str) -> None:
     print(f"{b} vs {a}: better {better}, worse {worse}, same {len(ra) - better - worse}")
     print(f"  {a}: {summary(ra)}")
     print(f"  {b}: {summary(rb)}")
-    print(f"{'length':>6} {'depth':>5} {'error':>5} {'bad':>4} | {'dist':>6} {'err rate':>8} -> {'dist':>6} {'err rate':>8} | {'time':>7} -> {'time':>7}")
+    print(
+        f"{'length':>6} {'depth':>5} {'error':>5} {'bad':>4} | {'dist':>6} {'err rate':>8} -> {'dist':>6} {'err rate':>8} | {'time':>7} -> {'time':>7}"
+    )
     for (length, depth, error, bad), pairs in cells.items():
         da, db = mean(p[0]["dist"] for p in pairs), mean(p[1]["dist"] for p in pairs)
         ea, eb = mean(error_rate(p[0]) for p in pairs), mean(error_rate(p[1]) for p in pairs)
         ta, tb = mean(p[0]["time"] for p in pairs), mean(p[1]["time"] for p in pairs)
         flag = "  <-- worse" if db > da else ""
-        print(f"{length:>6} {depth:>5} {error:>5} {bad:>4} | {da:>6.2f} {ea:>8.2%} -> {db:>6.2f} {eb:>8.2%} | {ta:>6.3f}s -> {tb:>6.3f}s{flag}")
+        print(
+            f"{length:>6} {depth:>5} {error:>5} {bad:>4} | {da:>6.2f} {ea:>8.2%} -> {db:>6.2f} {eb:>8.2%} | {ta:>6.3f}s -> {tb:>6.3f}s{flag}"
+        )
     print(f"total time: {sum(r['time'] for r in ra):.1f}s -> {sum(r['time'] for r in rb):.1f}s")
 
 

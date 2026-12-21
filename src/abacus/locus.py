@@ -180,7 +180,9 @@ def create_satellites(
 ) -> list[Satellite]:
     # Check if correct number of satellite ids
     if len(satellites_seq) != len(satelitte_ids):
-        error_message = f"Locus {locus_id}: Mismatch between number of satellites ({len(satellites_seq)}) and satellite IDs ({len(satelitte_ids)})"
+        error_message = (
+            f"Locus {locus_id}: Mismatch between number of satellites ({len(satellites_seq)}) and satellite IDs ({len(satelitte_ids)})"
+        )
         raise ValueError(error_message)
 
     # Check if correct number of satellites and locations

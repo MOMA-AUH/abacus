@@ -53,7 +53,9 @@ def consensus_calls_by_haplotype(read_calls: list[ReadCall], lengths: dict[Haplo
     consensus_calls: list[ConsensusCall] = []
     for haplotype in {r.haplotype for r in read_calls}:
         haplotyped_read_calls = [r for r in read_calls if r.haplotype == haplotype]
-        consensus_calls.extend(create_consensus_calls(read_calls=haplotyped_read_calls, haplotype=haplotype, target_lengths=lengths[haplotype]))
+        consensus_calls.extend(
+            create_consensus_calls(read_calls=haplotyped_read_calls, haplotype=haplotype, target_lengths=lengths[haplotype])
+        )
     return consensus_calls
 
 
@@ -283,10 +285,7 @@ def calc_dist_to_consensus(
 ) -> float:
     """Return edit distance in whole kmers over the sequences' covered regions."""
     read_kmers = read_call.obs_kmer_string.split("|") if read_call.obs_kmer_string else []
-    consensus_kmer_sequences = [
-        call.obs_kmer_string.split("|") if call.obs_kmer_string else []
-        for call in consensus_read_calls
-    ]
+    consensus_kmer_sequences = [call.obs_kmer_string.split("|") if call.obs_kmer_string else [] for call in consensus_read_calls]
     # A kmer must have the same symbol in the read and every consensus.
     encoded_sequences, _ = encode_kmer_sequences([read_kmers, *consensus_kmer_sequences])
     encoded_read = encoded_sequences[0]
@@ -302,7 +301,10 @@ def calc_dist_to_consensus(
             continue
 
         trimmed_read, trimmed_consensus = trim_sequences_for_comparison(
-            encoded_read, read_type, encoded_consensus, consensus_type,
+            encoded_read,
+            read_type,
+            encoded_consensus,
+            consensus_type,
         )
         distance = levenshtein_distance(trimmed_read, trimmed_consensus)
         best_distance = min(best_distance, distance)

@@ -34,7 +34,9 @@ def test_discrete_multivariate_normal_logpdf(x: list, mean: list, var: list, exp
         pytest.param([[1]], [1], [0.01], [True], [0], id="One count"),
         pytest.param([[1, 1, 1]], [1, 1, 1], [0.01, 0.01, 0.01], [True], [0], id="One count, multiple dimensions"),
         pytest.param([[1], [1], [1]], [1], [0.01], [True, True, True], [0, 0, 0], id="Multiple counts"),
-        pytest.param([[1, 1, 1], [1, 1, 1]], [1, 1, 1], [0.01, 0.01, 0.01], [True, True], [0, 0], id="Multiple counts, multiple dimensions"),
+        pytest.param(
+            [[1, 1, 1], [1, 1, 1]], [1, 1, 1], [0.01, 0.01, 0.01], [True, True], [0, 0], id="Multiple counts, multiple dimensions"
+        ),
     ],
 )
 def test_flanking_logpdf(x: list, mean: list, unit_var: list, is_left_flanking: list[bool], expected: list):

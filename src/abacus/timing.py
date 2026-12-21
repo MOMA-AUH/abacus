@@ -27,5 +27,8 @@ def timed(label: str) -> Iterator[_Timer]:
         suffix = f"  ({timer.info})" if timer.info else ""
         logger.debug(
             "[TIMING] %s: %.3fs%s [%s]",
-            label, time.perf_counter() - t0, suffix, "done" if completed else "failed",
+            label,
+            time.perf_counter() - t0,
+            suffix,
+            "done" if completed else "failed",
         )

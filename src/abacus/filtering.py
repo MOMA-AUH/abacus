@@ -186,7 +186,9 @@ def detect_length_outliers(grouped_read_calls: list[ReadCall]) -> list[ReadCall]
             # spanning distribution upper bound is a true outlier — remove it.
             flanking_lengths = [float(len(rc.alignment.str_sequence)) for rc in non_spanning]
             long_flanking_candidates = [
-                (rc, length) for rc, length in zip(non_spanning, flanking_lengths, strict=False) if length > upper_robust and length > upper_tol
+                (rc, length)
+                for rc, length in zip(non_spanning, flanking_lengths, strict=False)
+                if length > upper_robust and length > upper_tol
             ]
 
             if long_flanking_candidates:

@@ -52,9 +52,9 @@ def test_header_follows_vcf_4_5(ref_path: Path):
     assert '##ALT=<ID=CNV:TR,Description="Tandem repeat">' in header
     for key in ["SVLEN", "RN", "RUS", "RUC", "LPSRUS", "LPSRUC", "TRUC", "CITRUC", "LOCUSID", "REPID", "CONS"]:
         assert f"##INFO=<ID={key}," in header
-    assert '##FORMAT=<ID=AD,Number=R,Type=Integer,' in header
-    assert '##FORMAT=<ID=ADSP,Number=R,Type=Integer,' in header
-    assert '##FORMAT=<ID=ADFL,Number=R,Type=Integer,' in header
+    assert "##FORMAT=<ID=AD,Number=R,Type=Integer," in header
+    assert "##FORMAT=<ID=ADSP,Number=R,Type=Integer," in header
+    assert "##FORMAT=<ID=ADFL,Number=R,Type=Integer," in header
     assert "##FORMAT=<ID=DP,Number=1,Type=Integer," in header
     for removed in ["ID=END,", "ID=RU,", "ID=REF,", "ID=LowQual,", "ID=LC,", "ID=REPCN,", "ID=REPCI,", "ID=CONTRCONS,", "##ALT=<ID=STR"]:
         assert removed not in header

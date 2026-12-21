@@ -35,11 +35,26 @@ def test_synthetic_read_aligned_only_inside_left_anchor_has_no_repeat_evidence()
     anchor_length = len(graph.nodes["left_anchor"]["sequence"])
     aligned_length = anchor_length - 1
     # A valid local hit can end before reaching the inner anchor or repeat.
-    gaf_line = "\t".join(map(str, [
-        read.name, len(read.sequence), 0, aligned_length, "+", ">left_anchor",
-        anchor_length, 0, aligned_length, aligned_length, aligned_length, 60,
-        f"cg:Z:{aligned_length}M",
-    ]))
+    gaf_line = "\t".join(
+        map(
+            str,
+            [
+                read.name,
+                len(read.sequence),
+                0,
+                aligned_length,
+                "+",
+                ">left_anchor",
+                anchor_length,
+                0,
+                aligned_length,
+                aligned_length,
+                aligned_length,
+                60,
+                f"cg:Z:{aligned_length}M",
+            ],
+        )
+    )
 
     alignment = GraphAlignment.from_gaf_line(read, gaf_line, graph)
 

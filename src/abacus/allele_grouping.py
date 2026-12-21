@@ -27,7 +27,9 @@ from abacus.utils import AlignmentType, Haplotype
 def infer_allele_groups(
     read_calls: list[ReadCall],
     ploidy: int,
-) -> tuple[list[ReadCall], list[ReadCall], HeterozygousParameters, HomozygousParameters, dict[Haplotype, HomozygousParameters], pd.DataFrame]:
+) -> tuple[
+    list[ReadCall], list[ReadCall], HeterozygousParameters, HomozygousParameters, dict[Haplotype, HomozygousParameters], pd.DataFrame
+]:
     """Infer candidate allele groups, excluded reads, group estimates, and test statistics.
 
     Groups and their estimates are provisional until haplotyping refines them
@@ -367,7 +369,9 @@ def estimate_group_parameters(grouped_read_calls: list[ReadCall]) -> dict[Haplot
     # Grouped reads go on to consensus, which only handles H1, H2 and HOM
     invalid_labels = {r.haplotype for r in grouped_read_calls} - {Haplotype.H1, Haplotype.H2, Haplotype.HOM}
     if invalid_labels:
-        raise ValueError(f"Locus {grouped_read_calls[0].locus.id}: grouped reads have invalid haplotype labels {sorted(h.value for h in invalid_labels)}")
+        raise ValueError(
+            f"Locus {grouped_read_calls[0].locus.id}: grouped reads have invalid haplotype labels {sorted(h.value for h in invalid_labels)}"
+        )
 
     res = {}
 

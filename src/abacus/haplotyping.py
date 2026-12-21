@@ -90,7 +90,9 @@ def _consensus_reassignment_candidates(read_calls: list[ReadCall], group_params:
         return read_calls
 
     counts = np.array([read.satellite_count for read in spanning])
-    log_likelihoods = np.array([discrete_multivariate_normal_logpdf(counts, group_params[h].mean, group_params[h].unit_var) for h in haplotypes])
+    log_likelihoods = np.array(
+        [discrete_multivariate_normal_logpdf(counts, group_params[h].mean, group_params[h].unit_var) for h in haplotypes]
+    )
     # Equal allele priors, using each group's own fitted variance. A pooled consensus can
     # misrepresent one strand, so only let it decide when neither length model exceeds 75%.
     probabilities = np.exp(log_likelihoods - np.logaddexp.reduce(log_likelihoods, axis=0))

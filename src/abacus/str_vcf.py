@@ -72,7 +72,11 @@ def _join(values) -> str:
 def _satellite_kmers(consensus_call: ConsensusCall, satellite_idx: int) -> list[str]:
     """Consensus kmers aligned to one satellite of the locus."""
     # Satellite and break nodes match the kmers one-to-one; sub-satellite nodes have no kmer of their own
-    path = [node for node in consensus_call.alignment.path if ("sub_" in node or "satellite_" in node or "break" in node) and not node.startswith("sub_")]
+    path = [
+        node
+        for node in consensus_call.alignment.path
+        if ("sub_" in node or "satellite_" in node or "break" in node) and not node.startswith("sub_")
+    ]
     is_satellite = ["satellite" in node and int(node.removeprefix("satellite_").split("_")[0]) == satellite_idx for node in path]
 
     kmers = consensus_call.obs_kmer_string.split("|")

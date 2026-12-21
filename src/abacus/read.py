@@ -40,8 +40,12 @@ class Read:
 
         # Get soft-clipped bases
         soft_clip_op_index = 4
-        n_soft_clipped_left = alignment.cigartuples[0][1] if alignment.cigartuples and alignment.cigartuples[0][0] == soft_clip_op_index else 0
-        n_soft_clipped_right = alignment.cigartuples[-1][1] if alignment.cigartuples and alignment.cigartuples[-1][0] == soft_clip_op_index else 0
+        n_soft_clipped_left = (
+            alignment.cigartuples[0][1] if alignment.cigartuples and alignment.cigartuples[0][0] == soft_clip_op_index else 0
+        )
+        n_soft_clipped_right = (
+            alignment.cigartuples[-1][1] if alignment.cigartuples and alignment.cigartuples[-1][0] == soft_clip_op_index else 0
+        )
 
         # Get 5mC modification probabilities
         mod_5mc_probs = get_5mc_modification_probs(alignment)

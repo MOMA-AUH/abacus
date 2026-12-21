@@ -325,7 +325,9 @@ class GraphAlignment(Read):
         # Overlap-only anchors require a query end within max_trim; otherwise require
         # the outer anchor. Use graph alignment coordinates, ignoring BAM soft clips.
         self.has_left_anchor = "left_anchor_overlap" in self.path and ("left_anchor" in self.path or self.query_start <= config.max_trim)
-        self.has_right_anchor = "right_anchor_overlap" in self.path and ("right_anchor" in self.path or self.query_length - self.query_end <= config.max_trim)
+        self.has_right_anchor = "right_anchor_overlap" in self.path and (
+            "right_anchor" in self.path or self.query_length - self.query_end <= config.max_trim
+        )
 
         # Determine alignment type
         if self.has_left_anchor and self.has_right_anchor:
@@ -398,7 +400,9 @@ class GraphAlignment(Read):
 
         # Remove known padding by query count, excluding unaligned query ends.
         left_query_bases = max(0, self.n_left_synthetic_bases - self.query_start) if self.n_left_synthetic_bases else None
-        right_query_bases = max(0, self.n_right_synthetic_bases - (self.query_length - self.query_end)) if self.n_right_synthetic_bases else None
+        right_query_bases = (
+            max(0, self.n_right_synthetic_bases - (self.query_length - self.query_end)) if self.n_right_synthetic_bases else None
+        )
 
         # Existing biological overlap may contain indels; measure it from the alignment.
         if left_query_bases is not None and self.n_left_synthetic_bases < len(self.locus.left_anchor) and trim_start > 0:
@@ -416,7 +420,9 @@ class GraphAlignment(Read):
         self.str_sequence_synced = _trim_anchor_list(locus_sequence_synced, trim_start, trim_end, left_query_bases, right_query_bases)
         self.str_qualities_synced = _trim_anchor_list(locus_quals_synced, trim_start, trim_end, left_query_bases, right_query_bases)
         self.str_mod_5mc_synced = _trim_anchor_list(locus_mod_5mc_synced, trim_start, trim_end, left_query_bases, right_query_bases)
-        self.str_cigar_synced = _trim_anchor_list(locus_cigar_synced, trim_start, trim_end, left_query_bases, right_query_bases, is_cigar=True)
+        self.str_cigar_synced = _trim_anchor_list(
+            locus_cigar_synced, trim_start, trim_end, left_query_bases, right_query_bases, is_cigar=True
+        )
 
     def split_slipped_copies(self) -> None:
         """Split over-long satellite copies that are really several copies, so they count right.
